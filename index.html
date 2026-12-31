@@ -16944,7 +16944,7 @@ function renderNav(){
           </div>
         </div>
         <div class="nav-links">
-          ${links.map(([v,label]) => `<button class="${state.view===v?'active':''}" ${state.view===v?'aria-current="page"':''} onclick="goTo('${v}')">${label}</button>` + (v==="home" ? `<button onclick="location.href='gblu-admin.html'">Admin</button>` : "")).join("")}
+          ${links.map(([v,label]) => `<button class="${state.view===v?'active':''}" ${state.view===v?'aria-current="page"':''} onclick="goTo('${v}')">${label}</button>` + (v==="home" && isOwner() ? `<button onclick="location.href='gblu-admin.html'">Admin</button>` : "")).join("")}
           <a class="nav-site-link" href="${GBLU_WEBSITE_URL}" target="_blank" rel="noopener" title="Scan or click to visit the GBLU website">
             <img src="${GBLU_QR_IMG}" alt="QR code linking to the GBLU website" class="nav-site-qr">
             <span class="nav-site-label">Visit GBLU<br>online</span>
