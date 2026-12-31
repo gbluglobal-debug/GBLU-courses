@@ -16,7 +16,12 @@ d.hidden=!open_.has(c.certificateId);
 b.onclick=()=>{d.hidden=!d.hidden;d.hidden?open_.delete(c.certificateId):open_.add(c.certificateId)};
 const p=c.profile||{};
 [["Certificate code",c.certificateId],["Course",c.courseTitle],["Score",c.score+"%"],["Date",c.date],["Email",c.email],["Phone",c.phone],["Email on profile",p.email],["Role",p.role],["Organization",p.organization],["Country",p.country],["About",p.bio]].forEach(([k,v])=>d.append(el("dt",k),el("dd",v||"—")));
-row.append(el("strong",c.name),b);card.append(row,d);$("list").append(card)})}
+const x=el("button","Remove");x.style.cssText="background:#b3261e;color:#fff";
+x.onclick=async()=>{if(!confirm("Remove "+c.name+"? This cannot be undone."))return;
+try{const r=await fetch(API+"/certificates",{method:"POST",headers:{Authorization:"Bearer "+localStorage.gbluKey},body:JSON.stringify({id:c.certificateId})});
+const j=await r.json();if(!r.ok||!j.removed)throw 0;load()}catch(e){alert("Could not remove. Update the bot code and try again.")}};
+const g=el("div");g.style.cssText="display:flex;gap:6px";g.append(b,x);
+row.append(el("strong",c.name),g);card.append(row,d);$("list").append(card)})}
 async function load(){try{const r=await fetch(API+"/certificates",{headers:{Authorization:"Bearer "+localStorage.gbluKey}});
 if(!r.ok)throw r.status;const j=await r.json();all=(j.certificates||[]).map(c=>({...c,certificateId:c.id,date:new Date(c.createdAt).toLocaleDateString()})).sort((a,b)=>b.createdAt-a.createdAt);localStorage.gbluOwner="1";$("login").hidden=true;$("find").hidden=false;$("msg").textContent="Updated "+new Date().toLocaleTimeString();draw()}
 catch(e){$("msg").textContent=e===401?"Wrong key.":"Could not load. Check your internet and try again."}}
