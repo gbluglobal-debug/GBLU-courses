@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GBLU Admin</title>
+<style>body{font:16px system-ui,sans-serif;margin:0 auto;max-width:640px;padding:16px;background:#0b1b33;color:#fff}.c{background:#fff;color:#0b1b33;border-radius:10px;padding:12px;margin:10px 0}button{background:#d4af37;border:0;border-radius:6px;padding:8px 14px;font-weight:600}input{width:100%;box-sizing:border-box;padding:10px;margin:8px 0}.r{display:flex;justify-content:space-between;gap:8px;align-items:center}dt{font-weight:700;margin-top:6px}dd{margin:0;overflow-wrap:anywhere}h1{color:#d4af37}</style>
+<h1>GBLU Admin</h1>
+<div id="login"><input id="key" type="password" placeholder="Your secret admin key"><button id="go">Open</button></div>
+<p id="msg"></p><h2 id="count"></h2><input id="find" placeholder="Search by name or code" hidden><div id="list"></div>
+<script>
+const API="https://gblu-course-bot.dagitad1998.workers.dev";
+const $=i=>document.getElementById(i);let all=[],timer;
+function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+const open_=new Set();
+function draw(){const q=$("find").value.toLowerCase();$("list").replaceChildren();
+$("count").textContent=all.length+" certificates · "+new Set(all.map(c=>(c.email||c.name).toLowerCase())).size+" people";
+all.filter(c=>(c.name+" "+c.certificateId).toLowerCase().includes(q)).forEach(c=>{
+const card=el("div",null,"c"),row=el("div",null,"r"),b=el("button","Details"),d=el("dl");
+d.hidden=!open_.has(c.certificateId);
+b.onclick=()=>{d.hidden=!d.hidden;d.hidden?open_.delete(c.certificateId):open_.add(c.certificateId)};
+const p=c.profile||{};
+[["Certificate code",c.certificateId],["Course",c.courseTitle],["Score",c.score+"%"],["Date",c.date],["Email",c.email],["Phone",c.phone],["Email on profile",p.email],["Role",p.role],["Organization",p.organization],["Country",p.country],["About",p.bio]].forEach(([k,v])=>d.append(el("dt",k),el("dd",v||"—")));
+row.append(el("strong",c.name),b);card.append(row,d);$("list").append(card)})}
+async function load(){try{const r=await fetch(API+"/certificates",{headers:{Authorization:"Bearer "+localStorage.gbluKey}});
+if(!r.ok)throw r.status;const j=await r.json();all=(j.certificates||[]).map(c=>({...c,certificateId:c.id,date:new Date(c.createdAt).toLocaleDateString()})).sort((a,b)=>b.createdAt-a.createdAt);localStorage.gbluOwner="1";$("login").hidden=true;$("find").hidden=false;$("msg").textContent="Updated "+new Date().toLocaleTimeString();draw()}
+catch(e){$("msg").textContent=e===401?"Wrong key.":"Could not load. Check your internet and try again."}}
+function start(){clearInterval(timer);load();timer=setInterval(load,10000)}
+$("go").onclick=()=>{localStorage.gbluKey=$("key").value.trim();start()};
+$("find").oninput=draw;
+if(localStorage.gbluKey)start();
+</script></html>
