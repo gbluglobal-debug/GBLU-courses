@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GBLU Admin</title>
 <style>body{font:16px system-ui,sans-serif;margin:0 auto;max-width:640px;padding:16px;background:#0b1b33;color:#fff}.c{background:#fff;color:#0b1b33;border-radius:10px;padding:12px;margin:10px 0}button{background:#d4af37;border:0;border-radius:6px;padding:8px 14px;font-weight:600}input{width:100%;box-sizing:border-box;padding:10px;margin:8px 0}.r{display:flex;justify-content:space-between;gap:8px;align-items:center}dt{font-weight:700;margin-top:6px}dd{margin:0;overflow-wrap:anywhere}h1{color:#d4af37}</style>
 <h1>GBLU Admin</h1>
-<div id="login"><input id="key" type="password" placeholder="Your secret admin key"><button id="go">Open</button></div>
+<div id="login"><input id="key" type="password" placeholder="Your secret admin key"><label style="display:block;margin:0 0 10px"><input type="checkbox" style="width:auto" onchange="document.getElementById('key').type=this.checked?'text':'password'"> Show password</label><button id="go">Open</button></div>
 <p id="msg"></p><h2 id="count"></h2><input id="find" placeholder="Search by name or code" hidden><div id="list"></div>
 <script>
 const API="https://gblu-course-bot.dagitad1998.workers.dev";
