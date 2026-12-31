@@ -17773,6 +17773,22 @@ function finishQuiz(lessonId){
   render();
 }
 
+// Sends earned certificates to the bot, so GBLU Admin can keep a copy
+function syncCertificates(){
+  ["core","leadership","communication","business","strategic","team","digital","social","chinese","forex"].forEach(id => {
+    const p = id === "leadership" ? state : state[id];
+    if(!p || !p.certificateGenerated || !p.certificateId) return;
+    const course = activeCourseInfoFor(id);
+    const possible = course.lessons.reduce((n, l) => n + l.quiz.length, 0);
+    fetch(GBLU_BOT_API + "/certificate", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({deviceId:getDeviceId(), course:id, courseTitle:course.title, certificateId:p.certificateId,
+        name:p.certificateName, score:Math.round(p.certificateScore / possible * 100), date:p.certificateDate})
+    }).catch(() => {}); // tried again the next time the site is opened
+  });
+}
+
 function generateCertificate(){
   const p = activeProgress();
   if(p.certificateGenerated) return;
@@ -17790,6 +17806,7 @@ function generateCertificate(){
   p.certificateScore = finalScore;
   p.certificateId = certificateId();
   saveProgress();
+  syncCertificates();
   render();
 }
 
@@ -17843,7 +17860,27 @@ function render(){
 
 initEmailJs();
 loadProgress();
+// One-time: clear unlocks left over from testing the four new courses
+try{
+  if(!localStorage.getItem("gblu-relock-v1")){
+    ["digital","social","chinese","forex"].forEach(id => { state[id].unlocked = false; });
+    saveProgress();
+    localStorage.setItem("gblu-relock-v1", "1");
+  }
+}catch(e){}
 loadPaymentData();
+
+// One-time re-lock: clears unlocks saved in this browser while testing the new courses
+try{
+  if(!localStorage.getItem("gblu-relock-new-v1")){
+    ["digital","social","chinese","forex"].forEach(id => { state[id].unlocked = false; });
+    saveProgress();
+    localStorage.setItem("gblu-relock-new-v1", "1");
+    render();
+  }
+}catch(e){}
+
+syncCertificates(); // also sends certificates earned before this update
 
 // --- Basic copy/inspect deterrents ---------------------------------------
 // None of this stops a determined, technical visitor (browser devtools can
